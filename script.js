@@ -67,6 +67,8 @@ async function handleDrop(event) {
               // 変換後にスタイル修正を実行
               forceWrapStyles();
           } else if (document.implementation && document.implementation.createDocument) {
+              // ポリフィル(WASM)の準備完了を待つ
+              if (window.xsltPolyfillReady) await window.xsltPolyfillReady();
               const xsltProcessor = new XSLTProcessor();
               xsltProcessor.importStylesheet(xsl);
               const resultDocument = xsltProcessor.transformToFragment(xml, document);
@@ -77,6 +79,7 @@ async function handleDrop(event) {
           }
       } catch (error) {
           console.error("Error displaying XML:", error);
+          alert("XMLの表示に失敗しました: " + (error && error.message ? error.message : error));
       }
   } else {
       alert("Please drop a folder containing both XML and XSL files.");
