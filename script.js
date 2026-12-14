@@ -90,5 +90,24 @@ function handleDragOver(event) {
   event.preventDefault();
 }
 
+// 変換後の幅から A4 の縦/横を判定して @page を差し込む
+function applyPageSize() {
+    const content = document.getElementById("content");
+    let maxWidth = 0;
+    for (const child of content.children) {
+        maxWidth = Math.max(maxWidth, child.getBoundingClientRect().width);
+    }
+    // A4縦=約794px / 横=約1123px（96dpi）。中間の1000pxで判定
+    const orientation = maxWidth > 1000 ? "landscape" : "portrait";
+
+    let style = document.getElementById("dynamic-page-style");
+    if (!style) {
+        style = document.createElement("style");
+        style.id = "dynamic-page-style";
+        document.head.appendChild(style);
+    }
+    style.textContent = `@page { size: A4 ${orientation}; margin: 0; }`;
+}
+
 document.getElementById('drop_zone').addEventListener('dragover', handleDragOver, false);
 document.getElementById('drop_zone').addEventListener('drop', handleDrop, false);
